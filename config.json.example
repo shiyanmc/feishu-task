@@ -1,0 +1,12 @@
+{
+    "app_id": "cli_xxxxxxxxxxxxxx",
+    "app_secret": "xxxxxxxxxxxxxxxxxxxxxxxx",
+    "verification_token": "xxxxxxxxxxxxxxxx",
+    "encrypt_key": "",
+    "domain": "https://feishu.yourdomain.com",
+    "db_host": "localhost",
+    "db_port": 3306,
+    "db_user": "feishu",
+    "db_password": "your_db_password_here",
+    "db_name": "feishu_card"
+}

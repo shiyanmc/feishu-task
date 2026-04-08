@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小岁助手</title>
+        <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* ===== SITE HEADER ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            margin: -20px -20px 24px -20px;
+            width: calc(100% + 40px);
+        }
+        .site-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .site-header-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+            margin-right: 8px;
+        }
+        .site-header-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .site-header-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .site-header-logout {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            text-decoration: none;
+            border-radius: 50%;
+            background: var(--danger-light);
+            transition: background 0.15s, transform 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-logout:hover { background: var(--danger); transform: scale(1.1); }
+        .site-header-login {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            text-decoration: none;
+            border-radius: 50%;
+            background: var(--primary-light);
+            transition: background 0.15s, transform 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-login:hover { background: var(--primary); color: white; transform: scale(1.1); }
+        .site-header-home {
+            font-size: 20px;
+            text-decoration: none;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-home:hover { background: var(--border); }
+
+        /* ===== CARD ===== */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .card h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ===== STATUS ===== */
+        .status {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .status-success {
+            background: var(--success-light);
+            border: 1px solid #6ee7b7;
+            color: #065F46;
+        }
+        .status-warning {
+            background: var(--warning-light);
+            border: 1px solid #fcd34d;
+            color: #92400E;
+        }
+
+        /* ===== FORM GROUP ===== */
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        .btn-default {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border-color: var(--border);
+        }
+        .btn-default:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* ===== RESULT ===== */
+        .result {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            display: none;
+            font-size: 14px;
+        }
+        .result.show { display: block; }
+        .result-success { background: var(--primary-light); border: 1px solid #a5b4fc; color: #3730A3; }
+        .result-error { background: var(--danger-light); border: 1px solid #fca5a5; color: #991B1B; }
+
+        /* ===== TEST SECTION ===== */
+        .test-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .click-display {
+            background: var(--success-light);
+            border: 2px solid #6ee7b7;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            min-height: 180px;
+        }
+        .click-display h3 {
+            margin: 0 0 15px 0;
+            color: #065F46;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .click-item {
+            background: white;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            border-left: 3px solid var(--success);
+        }
+        .click-item:last-child { margin-bottom: 0; }
+        .click-item .time { font-size: 11px; color: var(--text-muted); }
+        .click-item .value { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-top: 4px; word-break: break-all; }
+        .no-data { color: var(--text-muted); text-align: center; padding: 40px; font-size: 13px; }
+
+        /* ===== PRE ===== */
+        pre {
+            background: #F1F5F9;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            font-size: 13px;
+            margin-top: 8px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        /* ===== SITE FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 24px 20px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            width: calc(100% + 40px);
+        }
+        .site-footer a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .site-footer a:hover { color: var(--primary); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .test-section { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="/home" class="site-header-home" title="返回首页">🏠</a>
+        <span class="site-header-title">📝 管理配置页</span>
+        {% if login_user %}
+        <div class="site-header-user">
+            <img src="{{ login_user.avatar_url or '' }}" class="site-header-avatar" onerror="this.style.display='none'">
+            <span class="site-header-name">✅ {{ login_user.name }}</span>
+        </div>
+        {% else %}
+        <div class="site-header-user">
+            <span class="site-header-name" style="color: var(--warning);">未登录</span>
+        </div>
+        {% endif %}
+        {% if not login_user %}
+        <a href="/login/start" class="site-header-login" title="登录">🔐</a>
+        {% endif %}
+        {% if login_user %}
+        <a href="/logout" class="site-header-logout" title="退出登录">🚪</a>
+        {% endif %}
+    </header>
+
+    <div class="container">
+        
+        {% if configured %}
+        <div class="status status-success">✅ 已配置飞书应用信息</div>
+        {% else %}
+        <div class="status status-warning">配置飞书应用信息</div>
+        {% endif %}
+        
+        <div class="card">
+            <h2 style="margin-bottom: 16px; font-size: 18px;">飞书应用配置</h2>
+            <form id="configForm">
+                <div class="form-group">
+                    <label>App ID</label>
+                    <input type="text" id="app_id" value="{{ config.app_id or '' }}" placeholder="cli_xxxxx">
+                    <div class="hint">飞书应用凭证中的 App ID</div>
+                </div>
+                <div class="form-group">
+                    <label>App Secret</label>
+                    <input type="password" id="app_secret" value="{{ config.app_secret or '' }}" placeholder="xxxxxx">
+                    <div class="hint">飞书应用凭证中的 App Secret</div>
+                </div>
+                <div class="form-group">
+                    <label>Verification Token</label>
+                    <input type="text" id="verification_token" value="{{ config.verification_token or '' }}" placeholder="xxxxxx">
+                    <div class="hint">飞书开放平台 → 事件与回调 → 加密标签页中的 Verification Token</div>
+                </div>
+                <div class="form-group">
+                    <label>Encrypt Key（可选）</label>
+                    <input type="text" id="encrypt_key" value="{{ config.encrypt_key or '' }}" placeholder="xxxxxx">
+                    <div class="hint">飞书开放平台 → 事件与回调 → 加密标签页中的 Encrypt Key</div>
+                </div>
+                <div class="form-group">
+                    <label>域名（可选，用于生成回调地址）</label>
+                    <input type="text" id="domain" value="{{ config.domain or '' }}" placeholder="https://open.mcool.vip">
+                    <div class="hint">填写你的域名后，底部将显示正确的回调地址</div>
+                </div>
+                <button type="submit" class="btn btn-primary">💾 保存配置</button>
+            </form>
+            <div id="saveResult" class="result"></div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 16px; font-size: 18px;">🗄️ 数据库配置</h2>
+            <form id="dbConfigForm">
+                <div class="form-group">
+                    <label>数据库主机</label>
+                    <input type="text" id="db_host" value="{{ config.get('db_host', 'localhost') }}" placeholder="localhost">
+                </div>
+                <div class="form-group">
+                    <label>端口</label>
+                    <input type="number" id="db_port" value="{{ config.get('db_port', 3306) }}" placeholder="3306">
+                </div>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="db_user" value="{{ config.get('db_user', 'feishu') }}" placeholder="feishu">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="db_password" value="{{ config.get('db_password', '') }}" placeholder="数据库密码">
+                </div>
+                <div class="form-group">
+                    <label>数据库名</label>
+                    <input type="text" id="db_name" value="{{ config.get('db_name', 'feishu_card') }}" placeholder="feishu_card">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">💾 保存数据库配置</button>
+                    <button type="button" class="btn" style="background: #52c41a; color: white;" id="testDbBtn">🔗 测试连接</button>
+                </div>
+            </form>
+            <div id="dbSaveResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <div class="card" style="flex:1">
+                <h2 style="margin-bottom: 16px; font-size: 18px;">🧪 发送测试卡片</h2>
+                <div id="testForm">
+                    <div class="form-group">
+                        <label>用户 Open ID</label>
+                        <input type="text" id="open_id" value="{{ login_user.open_id or '' }}" placeholder="ou_xxxxx">
+                        <div class="hint">接收者的 Open ID（登录后自动填充，或手动输入）</div>
+                    </div>
+                    <button type="button" class="btn btn-success" id="sendCardBtn" onclick="sendTestCard()">📤 发送测试卡片</button>
+                </div>
+                <div id="sendResult" class="result"></div>
+            </div>
+            
+            <div class="click-display" style="flex:1">
+                <h3>👆 按钮点击记录</h3>
+                <div id="clickList">
+                    <div class="no-data">点击卡片按钮后，这里会显示记录</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 16px; font-size: 18px;">💬 群列表</h2>
+            <p style="color: #666; margin-bottom: 12px;">
+                点击下方按钮同步飞书所有群信息：
+            </p>
+            <button type="button" class="btn btn-success" id="syncGroupsBtn">🔄 同步群列表</button>
+            <div id="syncGroupsResult" class="result"></div>
+            <div style="margin-top: 12px;">
+                <button type="button" class="btn" style="background: #722ed1; color: white;" id="syncGroupMembersBtn">👥 同步群成员</button>
+            </div>
+            <div id="syncGroupMembersResult" class="result"></div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 16px; font-size: 18px;">📋 回调地址</h2>
+            <p style="color: #666; margin-bottom: 12px;">
+                请在飞书开放平台配置：
+            </p>
+            <pre id="webhookUrl">回调地址: {{ config.domain or 'https://open.mcool.vip' }}/webhook/feishu</pre>
+            <pre id="redirectUrl">重定向URL: {{ config.domain or 'https://open.mcool.vip' }}/oauth/callback</pre>
+            <p style="color: #999; font-size: 12px; margin-top: 12px;">
+                注意：需要启用 HTTPS，并配置 Verification Token
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // 避免循环：检查是否有redirected参数
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('checked')) {
+            // 清除URL参数
+            window.history.replaceState({}, '', '/admin');
+        }
+        
+        // 保存配置
+        document.getElementById('configForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                app_id: document.getElementById('app_id').value,
+                app_secret: document.getElementById('app_secret').value,
+                verification_token: document.getElementById('verification_token').value,
+                encrypt_key: document.getElementById('encrypt_key').value,
+                domain: document.getElementById('domain').value
+            };
+            
+            const resultDiv = document.getElementById('saveResult');
+            resultDiv.className = 'result show';
+            
+            try {
+                const resp = await fetch('/admin/save', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ ' + result.msg;
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ ' + result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+        });
+        
+        // 保存数据库配置
+        document.getElementById('dbConfigForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                app_id: document.getElementById('app_id').value,
+                app_secret: document.getElementById('app_secret').value,
+                verification_token: document.getElementById('verification_token').value,
+                encrypt_key: document.getElementById('encrypt_key').value,
+                domain: document.getElementById('domain').value,
+                db_host: document.getElementById('db_host').value,
+                db_port: parseInt(document.getElementById('db_port').value) || 3306,
+                db_user: document.getElementById('db_user').value,
+                db_password: document.getElementById('db_password').value,
+                db_name: document.getElementById('db_name').value
+            };
+            
+            const resultDiv = document.getElementById('dbSaveResult');
+            resultDiv.className = 'result show';
+            
+            try {
+                const resp = await fetch('/admin/save', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ ' + result.msg;
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ ' + result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+        });
+        
+        // 测试数据库连接
+        document.getElementById('testDbBtn').addEventListener('click', async () => {
+            const data = {
+                db_host: document.getElementById('db_host').value,
+                db_port: parseInt(document.getElementById('db_port').value) || 3306,
+                db_user: document.getElementById('db_user').value,
+                db_password: document.getElementById('db_password').value,
+                db_name: document.getElementById('db_name').value
+            };
+            
+            const btn = document.getElementById('testDbBtn');
+            btn.disabled = true;
+            btn.textContent = '🔄 测试中...';
+            
+            const resultDiv = document.getElementById('dbSaveResult');
+            resultDiv.className = 'result show';
+            
+            try {
+                const resp = await fetch('/api/test_db', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = result.msg;
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '🔗 测试连接';
+        });
+        
+        // 同步群成员
+        document.getElementById('syncGroupMembersBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('syncGroupMembersBtn');
+            btn.disabled = true;
+            btn.textContent = '🔄 同步中...';
+            
+            const resultDiv = document.getElementById('syncGroupMembersResult');
+            resultDiv.className = 'result show';
+            resultDiv.textContent = '正在同步，请稍候...';
+            
+            try {
+                const resp = await fetch('/api/sync_group_members', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ ' + result.msg;
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ ' + result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '👥 同步群成员';
+        });
+        
+        // 同步群列表
+        document.getElementById('syncGroupsBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('syncGroupsBtn');
+            btn.disabled = true;
+            btn.textContent = '🔄 同步中...';
+            
+            const resultDiv = document.getElementById('syncGroupsResult');
+            resultDiv.className = 'result show';
+            resultDiv.textContent = '正在同步，请稍候...';
+            
+            try {
+                const resp = await fetch('/api/sync_groups', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ ' + result.msg;
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ ' + result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '🔄 同步群列表';
+        });
+        
+        // 同步企业员工
+        document.getElementById('syncEmployeesBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('syncEmployeesBtn');
+            btn.disabled = true;
+            btn.textContent = '🔄 同步中...';
+            
+            const resultDiv = document.getElementById('syncResult');
+            resultDiv.className = 'result show';
+            resultDiv.textContent = '正在同步，请稍候...';
+            
+            try {
+                const resp = await fetch('/api/sync_employees', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ ' + result.msg;
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ ' + result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '🔄 同步企业员工';
+        });
+        
+        // 发送测试卡片
+        function sendTestCard() {
+            alert('按钮点击成功！正在发送...');
+            const btn = document.getElementById('sendCardBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '🔄 发送中...';
+            
+            const open_id = document.getElementById('open_id').value;
+            const resultDiv = document.getElementById('sendResult');
+            resultDiv.className = 'result show';
+            resultDiv.textContent = '正在发送...';
+            
+            if (!open_id) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请输入 Open ID';
+                btn.disabled = false;
+                btn.textContent = originalText;
+                return;
+            }
+            
+            fetch('/api/send_test_card', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({open_id})
+            })
+            .then(resp => resp.json())
+            .then(result => {
+                if (result.code === 0) {
+                    const msgId = result.data?.message_id || '';
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ 发送成功! msg_id: ' + msgId;
+                    alert('✅ 卡片发送成功!\n\nmsg_id: ' + msgId);
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ 发送失败: ' + JSON.stringify(result);
+                    alert('❌ 发送失败: ' + result.msg);
+                }
+            })
+            .catch(err => {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+                alert('❌ 请求失败: ' + err.message);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            });
+        }
+        
+        // 轮询获取点击记录
+        async function fetchClicks() {
+            try {
+                const resp = await fetch('/api/last_click');
+                const result = await resp.json();
+                const listDiv = document.getElementById('clickList');
+                if (result.code === 0 && result.data) {
+                    listDiv.innerHTML = `
+                        <div class="click-item">
+                            <div class="time">${result.data.time}</div>
+                            <div class="value">${JSON.stringify(result.data.value)}</div>
+                        </div>
+                    `;
+                }
+            } catch (e) {}
+        }
+        // 每2秒刷新一次
+        setInterval(fetchClicks, 2000);
+        fetchClicks();
+        
+        // 获取登录状态
+        async function fetchLoginStatus() {
+            try {
+                const resp = await fetch('/api/session_info');
+                const result = await resp.json();
+                const statusDiv = document.getElementById('loginStatus');
+                
+                if (result.logged_in && result.user) {
+                    // 已登录
+                    statusDiv.innerHTML = `
+                        <div class="user-info">
+                            <img src="${result.user.avatar_url || ''}" class="avatar" onerror="this.style.display='none'">
+                            <span class="name">✅ ${result.user.name}</span>
+                            <a href="/logout" class="logout-btn">🚪 退出</a>
+                        </div>
+                    `;
+                    // 自动填充 Open ID
+                    if (!document.getElementById('open_id').value) {
+                        document.getElementById('open_id').value = result.user.open_id;
+                    }
+                } else {
+                    // 未登录
+                    statusDiv.innerHTML = `
+                        <div class="user-info not-logged-in">
+                            <span class="name">未登录</span>
+                            <a href="/login/start" class="logout-btn" style="background: #1890ff;">🔐 登录</a>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('获取登录状态失败:', e);
+            }
+        }
+        fetchLoginStatus();
+    </script>
+
+        <footer class="site-footer">
+        © 2026 <a href="https://open.mcool.vip/">Mcool</a> · 飞书任务系统
+    </footer>
+
+</body>
+</html>

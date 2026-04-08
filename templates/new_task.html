@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新建任务</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        /* ===== SITE HEADER ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            margin: -20px -20px 20px -20px;
+            width: calc(100% + 40px);
+        }
+        .site-header-home {
+            font-size: 20px;
+            text-decoration: none;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-home:hover { background: var(--border); }
+        .site-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .site-header-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            margin-right: 8px;
+        }
+        .site-header-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .site-header-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .site-header-logout {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            text-decoration: none;
+            border-radius: 50%;
+            background: var(--danger-light);
+            transition: background 0.15s, transform 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-logout:hover { background: var(--danger); transform: scale(1.1); }
+        
+        /* ===== SITE FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 24px 20px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            width: calc(100% + 40px);
+        }
+        .site-footer a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .site-footer a:hover { color: var(--primary); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+        .result {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            display: none;
+            font-size: 14px;
+        }
+        .result.show { display: block; }
+        .result-success { background: var(--success-light); border: 1px solid #6ee7b7; color: #065F46; }
+        .result-error { background: var(--danger-light); border: 1px solid #fca5a5; color: #991B1B; }
+        .employee-list {
+            padding: 6px 0 12px;
+        }
+        .employee-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .employee-item:hover { background: var(--bg); }
+        .employee-item.selected { background: var(--primary-light); }
+        .employee-item .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .employee-item .name { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+        .selected-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--primary-light);
+            border: 1px solid #a5b4fc;
+            border-radius: var(--radius-sm);
+            padding: 4px 8px;
+            font-size: 12px;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .selected-tag .remove { cursor: pointer; font-size: 16px; line-height: 1; color: var(--primary); }
+        .selected-tag .remove:hover { color: var(--danger); }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .form-group select { cursor: pointer; }
+        
+        /* ===== Big Create Button ===== */
+        .btn-create {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, #7C3AED 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(79,70,229,0.35);
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(79,70,229,0.5);
+        }
+        .btn-create:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+        }
+        .btn-create:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-create span { font-size: 18px; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15,23,42,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            width: 90%;
+            max-width: 360px;
+            max-height: 65vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .modal-header h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .modal-close {
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+        .modal-close:hover { background: var(--bg); color: var(--text-primary); }
+        
+        footer {
+            text-align: center;
+            padding: 24px 20px 12px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 32px;
+        }
+        footer a { color: var(--text-muted); text-decoration: none; }
+        footer a:hover { color: var(--primary); }
+        
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .row { flex-direction: column; }
+            .modal-content {
+                padding: 16px;
+                max-width: 100%;
+                max-height: 70vh;
+            }
+            .employee-item {
+                padding: 8px 4px;
+                gap: 8px;
+            }
+            .employee-item .avatar {
+                width: 32px;
+                height: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="/home" class="site-header-home" title="返回首页">🏠</a>
+        <span class="site-header-title">📋 新建任务</span>
+        {% if login_user %}
+        <div class="site-header-user">
+            <img src="{{ login_user.avatar_url or '' }}" class="site-header-avatar" onerror="this.style.display='none'">
+            <span class="site-header-name">{{ login_user.name }}</span>
+        </div>
+        {% endif %}
+        <a href="/logout" class="site-header-logout" title="退出登录">🚪</a>
+    </header>
+
+    <div class="container">
+        
+        <div id="result" class="result"></div>
+        
+        <div class="card">
+            <div class="form-group">
+                <label>任务标题 *</label>
+                <input type="text" id="title" placeholder="请输入任务标题" maxlength="100">
+            </div>
+            
+            <div class="form-group">
+                <label>任务类型</label>
+                <select id="task_type">
+                    <option value="">请选择</option>
+                    <option value="采购">🛒 采购</option>
+                    <option value="盘点">📦 盘点</option>
+                    <option value="清洁">🧹 清洁</option>
+                    <option value="客服">💬 客服</option>
+                    <option value="财务">💰 财务</option>
+                    <option value="装修">🔧 装修</option>
+                    <option value="其他">📝 其他</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>任务描述</label>
+                <textarea id="description" placeholder="请详细描述任务内容..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>优先级</label>
+                <select id="priority">
+                    <option value="3">普通</option>
+                    <option value="2">高</option>
+                    <option value="1">紧急</option>
+                    <option value="4">低</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>🔄 循环任务</label>
+                <select id="repeat_type" onchange="toggleRepeatOptions()">
+                    <option value="">不循环</option>
+                    <option value="daily">每天</option>
+                    <option value="weekly">每周</option>
+                    <option value="monthly">每月</option>
+                    <option value="yearly">每年</option>
+                </select>
+            </div>
+            
+            <div id="repeatOptions" style="display: none;">
+                <div class="row">
+                    <div class="form-group">
+                        <label>间隔</label>
+                        <input type="number" id="repeat_interval" value="1" min="1" max="30">
+                    </div>
+                    <div class="form-group">
+                        <label>结束日期</label>
+                        <input type="date" id="repeat_end_date">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>截止日期</label>
+                    <input type="date" id="due_date" onchange="autoSetRemindTime()">
+                </div>
+                <div class="form-group">
+                    <label>截止时间</label>
+                    <input type="time" id="due_time">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>提醒时间（默认截止日早上8点）</label>
+                <input type="datetime-local" id="remind_at">
+                <div class="hint">选择截止日期后自动设置，可手动修改</div>
+            </div>
+            
+            <div class="form-group">
+                <label>执行人 *</label>
+                <div id="assignee_selected"><span style="color: #999; font-size: 12px;">未选择</span></div>
+                <button type="button" class="btn btn-default" onclick="showEmployeeModal('assignee')">👤 选择执行人</button>
+            </div>
+            
+            <div class="form-group">
+                <label>审核人 *</label>
+                <div id="reviewer_selected"><span style="color: #999; font-size: 12px;">未选择</span></div>
+                <button type="button" class="btn btn-default" onclick="showEmployeeModal('reviewer')">👤 选择审核人</button>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="remark" placeholder="补充说明..." style="min-height: 60px;"></textarea>
+            </div>
+            
+            <button type="button" class="btn-create" id="submitBtn" onclick="submitTask()">
+                <span>✅</span> 创建任务
+            </button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 16px;">
+            <a href="/tasks" style="color: #4a90e2; text-decoration: none;">← 返回任务列表</a>
+        </div>
+    </div>
+    
+    <!-- 员工选择弹窗 -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">选择执行人</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="关闭">×</button>
+            </div>
+            <div class="employee-list" id="employeeList">
+                <div style="text-align: center; padding: 20px; color: #999;">加载中...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentSelectType = '';
+        let selectedAssignees = [];
+        let selectedReviewers = [];
+        let allEmployees = [];
+        
+        async function loadEmployees() {
+            try {
+                const resp = await fetch('/api/employees');
+                const result = await resp.json();
+                if (result.code === 0 && result.data && result.data.length > 0) {
+                    allEmployees = result.data;
+                    renderEmployeeList();
+                } else {
+                    document.getElementById('employeeList').innerHTML = '<div style="text-align: center; padding: 20px; color: #999;">暂无员工数据，请先同步群成员</div>';
+                }
+            } catch (e) {
+                document.getElementById('employeeList').innerHTML = '<div style="text-align: center; padding: 20px; color: #ff4d4f;">加载失败: ' + e.message + '</div>';
+            }
+        }
+        
+        function renderEmployeeList() {
+            const listEl = document.getElementById('employeeList');
+            const currentList = currentSelectType === 'assignee' ? selectedAssignees : selectedReviewers;
+            const selectedIds = currentList.map(e => e.open_id);
+            listEl.innerHTML = allEmployees.map(emp => {
+                const isSelected = selectedIds.includes(emp.open_id);
+                const checkmark = isSelected ? '✓ ' : '';
+                return `<div class="employee-item ${isSelected ? 'selected' : ''}" onclick="toggleEmployee('${emp.open_id}', '${emp.name.replace(/'/g, "\\'")}', '${emp.avatar_url || ''}')">
+                    <span style="width: 20px; display: inline-block;">${checkmark}</span>
+                    <img src="${emp.avatar_url || ''}" class="avatar" onerror="this.style.display='none'">
+                    <span class="name">${emp.name || '未命名'}</span>
+                </div>`;
+            }).join('');
+        }
+        
+        function showEmployeeModal(type) {
+            currentSelectType = type;
+            document.getElementById('modalTitle').textContent = type === 'assignee' ? '选择执行人（可多选）' : '选择审核人（可多选）';
+            document.getElementById('employeeModal').classList.add('show');
+            loadEmployees();
+        }
+        
+        function closeModal() {
+            document.getElementById('employeeModal').classList.remove('show');
+        }
+        
+        // 点击遮罩层关闭弹窗
+        document.getElementById('employeeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        function toggleEmployee(open_id, name, avatar_url) {
+            const list = currentSelectType === 'assignee' ? selectedAssignees : selectedReviewers;
+            const idx = list.findIndex(e => e.open_id === open_id);
+            if (idx >= 0) {
+                list.splice(idx, 1);
+            } else {
+                list.push({open_id, name, avatar_url});
+            }
+            renderEmployeeList();
+            updateSelectedDisplay();
+        }
+        
+        function updateSelectedDisplay() {
+            const assigneeDiv = document.getElementById('assignee_selected');
+            assigneeDiv.innerHTML = selectedAssignees.length > 0 ? selectedAssignees.map(e => `
+                <div class="selected-tag">
+                    <img src="${e.avatar_url}" style="width: 16px; height: 16px; border-radius: 50%;" onerror="this.style.display='none'">
+                    ${e.name}
+                    <span class="remove" onclick="event.stopPropagation(); removeEmployee('assignee', '${e.open_id}')">×</span>
+                </div>
+            `).join('') : '<span style="color: #999; font-size: 12px;">未选择</span>';
+            
+            const reviewerDiv = document.getElementById('reviewer_selected');
+            reviewerDiv.innerHTML = selectedReviewers.length > 0 ? selectedReviewers.map(e => `
+                <div class="selected-tag">
+                    <img src="${e.avatar_url}" style="width: 16px; height: 16px; border-radius: 50%;" onerror="this.style.display='none'">
+                    ${e.name}
+                    <span class="remove" onclick="event.stopPropagation(); removeEmployee('reviewer', '${e.open_id}')">×</span>
+                </div>
+            `).join('') : '<span style="color: #999; font-size: 12px;">未选择</span>';
+        }
+        
+        function removeEmployee(type, open_id) {
+            const list = type === 'assignee' ? selectedAssignees : selectedReviewers;
+            const idx = list.findIndex(e => e.open_id === open_id);
+            if (idx >= 0) {
+                list.splice(idx, 1);
+                renderEmployeeList();
+                updateSelectedDisplay();
+            }
+        }
+        
+        function clearAssignee() {
+            selectedAssignees = [];
+            updateSelectedDisplay();
+        }
+        
+        function clearReviewer() {
+            selectedReviewers = [];
+            updateSelectedDisplay();
+        }
+        
+        function toggleRepeatOptions() {
+            const repeatType = document.getElementById('repeat_type').value;
+            const repeatOptions = document.getElementById('repeatOptions');
+            repeatOptions.style.display = repeatType ? 'block' : 'none';
+        }
+        
+        function autoSetRemindTime() {
+            const dueDate = document.getElementById('due_date').value;
+            if (dueDate) {
+                // 默认设置为截止日早上8点
+                document.getElementById('remind_at').value = dueDate + 'T08:00';
+            }
+        }
+        
+        async function submitTask() {
+            const title = document.getElementById('title').value.trim();
+            const resultDiv = document.getElementById('result');
+            const btn = document.getElementById('submitBtn');
+            
+            if (!title) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请输入任务标题';
+                return;
+            }
+            if (selectedAssignees.length === 0) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请选择执行人';
+                return;
+            }
+            if (selectedReviewers.length === 0) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请选择审核人';
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = '🔄 创建中...';
+            
+            // 多选转为逗号分隔字符串
+            const assignee_ids = selectedAssignees.map(e => e.open_id).join(',');
+            const assignee_names = selectedAssignees.map(e => e.name).join(',');
+            const reviewer_ids = selectedReviewers.map(e => e.open_id).join(',');
+            const reviewer_names = selectedReviewers.map(e => e.name).join(',');
+            
+            const data = {
+                title: title,
+                task_type: document.getElementById('task_type').value,
+                description: document.getElementById('description').value,
+                priority: parseInt(document.getElementById('priority').value),
+                assignee_id: assignee_ids,
+                assignee_name: assignee_names,
+                reviewer_id: reviewer_ids,
+                reviewer_name: reviewer_names,
+                due_date: document.getElementById('due_date').value || null,
+                due_time: document.getElementById('due_time').value || null,
+                remind_at: document.getElementById('remind_at').value || null,
+                repeat_type: document.getElementById('repeat_type').value || null,
+                repeat_interval: parseInt(document.getElementById('repeat_interval').value) || 1,
+                repeat_end_date: document.getElementById('repeat_end_date').value || null,
+                remark: document.getElementById('remark').value
+            };
+            
+            try {
+                const resp = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await resp.json();
+                
+                if (result.code === 0) {
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ 创建成功! 任务编号: ' + result.task_no;
+                    resultDiv.className = 'result show result-success';
+                    resultDiv.textContent = '✅ 任务创建成功！任务编号: ' + result.task_no;
+                    setTimeout(() => {
+                        window.location.href = '/tasks';
+                    }, 1500);
+                } else {
+                    resultDiv.className = 'result show result-error';
+                    resultDiv.textContent = '❌ 创建失败: ' + result.msg;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show result-error';
+                resultDiv.textContent = '❌ 请求失败: ' + err.message;
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '✅ 创建任务';
+        }
+    </script>
+    </div>
+
+    <footer class="site-footer">
+        © 2026 <a href="https://open.mcool.vip/">Mcool</a> · 飞书任务系统
+    </footer>
+
+</body>
+</html>

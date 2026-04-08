@@ -1,0 +1,27 @@
+# 敏感文件
+config.json
+*.log
+*.log.*
+last_click.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# 证书
+*.pem
+*.key
+
+# 临时文件
+*.tmp
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务统计报表</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        /* ===== SITE HEADER ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            margin: -20px -20px 20px -20px;
+            width: calc(100% + 40px);
+        }
+        .site-header-home {
+            font-size: 20px;
+            text-decoration: none;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-home:hover { background: var(--border); }
+        .site-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .site-header-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            margin-right: 8px;
+        }
+        .site-header-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .site-header-logout {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            text-decoration: none;
+            border-radius: 50%;
+            background: var(--danger-light);
+            transition: background 0.15s, transform 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-logout:hover { background: var(--danger); transform: scale(1.1); }
+
+        .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .card h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+        .stat-item {
+            background: var(--bg);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .stat-value.blue { color: #3B82F6; }
+        .stat-value.orange { color: var(--warning); }
+        .stat-value.green, .stat-value.success { color: var(--success); }
+        .stat-value.red { color: var(--danger); }
+        .stat-value.purple { color: #7C3AED; }
+        
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+        .overview-item {
+            background: var(--bg);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .overview-item .num {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+        .overview-item .lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        
+        .rate-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .rate-track {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .rate-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), #34D399);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+        .rate-text { font-size: 14px; color: var(--success); font-weight: 700; min-width: 48px; }
+        
+        .assignee-list { display: flex; flex-direction: column; gap: 10px; }
+        .assignee-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .assignee-name { flex: 1; font-size: 13px; color: var(--text-primary); font-weight: 500; }
+        .assignee-bar-wrap {
+            flex: 2;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .assignee-bar { height: 100%; background: linear-gradient(90deg, var(--primary), #818CF8); border-radius: 4px; }
+        .assignee-count { font-size: 13px; color: var(--text-secondary); min-width: 60px; text-align: right; font-weight: 600; }
+        .assignee-done { font-size: 12px; color: var(--success); }
+        
+        .task-table { width: 100%; border-collapse: collapse; }
+        .task-table th {
+            text-align: left;
+            padding: 9px 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        .task-table td {
+            padding: 11px 8px;
+            font-size: 13px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border);
+        }
+        .task-table tr:last-child td { border-bottom: none; }
+        .task-table tr:hover td { background: var(--bg); }
+        .priority-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .priority-1 { background: var(--danger); }
+        .priority-2 { background: var(--warning); }
+        .priority-3 { background: #3B82F6; }
+        .priority-4 { background: var(--text-muted); }
+        
+        .trend-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 80px;
+            padding: 8px 0;
+        }
+        .trend-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .trend-bar {
+            width: 100%;
+            max-width: 20px;
+            border-radius: 3px 3px 0 0;
+            transition: opacity 0.2s;
+        }
+        .trend-bar:hover { opacity: 0.8; }
+        .trend-created { background: linear-gradient(180deg, var(--primary), #818CF8); }
+        .trend-completed { background: linear-gradient(180deg, var(--success), #34D399); }
+        .trend-date { font-size: 10px; color: var(--text-muted); }
+        
+        footer {
+            text-align: center;
+            padding: 24px 20px 12px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+        footer a { color: var(--text-muted); text-decoration: none; }
+        footer a:hover { color: var(--primary); }
+        
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .overview-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .overview-item .num { font-size: 26px; }
+        }
+    
+        /* ===== SITE FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 24px 20px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            width: calc(100% + 40px);
+        }
+        .site-footer a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .site-footer a:hover { color: var(--primary); }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== COMPLETION RATE TEXT ===== */
+        .rate-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="/home" class="site-header-home" title="返回首页">🏠</a>
+        <span class="site-header-title">📊 任务统计报表</span>
+        <div class="site-header-user">
+            <span id="userName" class="site-header-name"></span>
+        </div>
+        <a href="/logout" class="site-header-logout" title="退出登录">🚪</a>
+    </header>
+    <div class="container">
+
+    <!-- 总览 -->
+    <div class="card">
+        <h2>📈 总览</h2>
+        <div class="overview-grid" id="overviewGrid"></div>
+        <div class="rate-bar">
+            <span class="rate-text" id="completionRate">0%</span>
+            <div class="rate-track"><div class="rate-fill" id="rateFill" style="width: 0%"></div></div>
+            <span class="rate-label">完成率</span>
+        </div>
+    </div>
+    
+    <!-- 快捷统计 -->
+    <div class="card">
+        <h2>📌 各状态任务数</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value blue" id="statPending">-</div>
+                <div class="stat-label">待执行</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value orange" id="statInProgress">-</div>
+                <div class="stat-label">进行中</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value purple" id="statPendingReview">-</div>
+                <div class="stat-label">待审核</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value green" id="statCompleted">-</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value red" id="statOverdue">-</div>
+                <div class="stat-label">逾期未完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statRejected">-</div>
+                <div class="stat-label">已驳回</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 7天动态 -->
+    <div class="card">
+        <h2>📅 近7天动态</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value blue" id="statCreated7d">-</div>
+                <div class="stat-label">新建任务</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value green" id="statCompleted7d">-</div>
+                <div class="stat-label">完成任务</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 执行人统计 -->
+    <div class="card">
+        <h2>👥 执行人任务统计</h2>
+        <div class="assignee-list" id="assigneeList"></div>
+    </div>
+    
+    <!-- 趋势图 -->
+    <div class="card">
+        <h2>📈 30天趋势</h2>
+        <div id="trendChart" class="trend-chart"></div>
+        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 8px;">
+            <span style="font-size: 12px; color: #666;"><span style="color: #1890ff;">■</span> 新建</span>
+            <span style="font-size: 12px; color: #666;"><span style="color: #52c41a;">■</span> 完成</span>
+        </div>
+    </div>
+    
+    <!-- 待审核任务 -->
+    <div class="card">
+        <h2>⏳ 待审核任务</h2>
+        <div id="pendingReviewList"></div>
+    </div>
+    
+    <!-- 逾期任务 -->
+    <div class="card">
+        <h2>⚠️ 逾期任务</h2>
+        <div id="overdueList"></div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const resp = await fetch('/api/task_stats');
+                const result = await resp.json();
+                
+                if (result.code !== 0) {
+                    alert('加载失败: ' + result.msg);
+                    return;
+                }
+                
+                const d = result.data;
+                
+                // 总览
+                const ov = d.overview;
+                document.getElementById('overviewGrid').innerHTML = `
+                    <div class="overview-item">
+                        <div class="num" style="color: #333;">${ov.total || 0}</div>
+                        <div class="lbl">任务总数</div>
+                    </div>
+                    <div class="overview-item">
+                        <div class="num" style="color: #1890ff;">${ov.pending || 0}</div>
+                        <div class="lbl">待执行</div>
+                    </div>
+                    <div class="overview-item">
+                        <div class="num" style="color: #52c41a;">${ov.completed || 0}</div>
+                        <div class="lbl">已完成</div>
+                    </div>
+                `;
+                
+                // 完成率
+                document.getElementById('completionRate').textContent = d.completion_rate + '%';
+                document.getElementById('rateFill').style.width = d.completion_rate + '%';
+                
+                // 状态统计
+                document.getElementById('statPending').textContent = ov.pending || 0;
+                document.getElementById('statInProgress').textContent = ov.in_progress || 0;
+                document.getElementById('statPendingReview').textContent = ov.pending_review || 0;
+                document.getElementById('statCompleted').textContent = ov.completed || 0;
+                document.getElementById('statOverdue').textContent = d.overdue_count || 0;
+                document.getElementById('statRejected').textContent = ov.rejected || 0;
+                
+                // 7天动态
+                document.getElementById('statCreated7d').textContent = d.created_7d || 0;
+                document.getElementById('statCompleted7d').textContent = d.completed_7d || 0;
+                
+                // 执行人统计
+                const assignees = d.by_assignee || [];
+                if (assignees.length > 0) {
+                    const maxCount = Math.max(...assignees.map(a => a.count), 1);
+                    document.getElementById('assigneeList').innerHTML = assignees.map(a => `
+                        <div class="assignee-item">
+                            <span class="assignee-name">${a.assignee_name}</span>
+                            <div class="assignee-bar-wrap">
+                                <div class="assignee-bar" style="width: ${(a.count / maxCount * 100).toFixed(1)}%"></div>
+                            </div>
+                            <span class="assignee-count">${a.count} <span class="assignee-done">(${a.completed}完成)</span></span>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('assigneeList').innerHTML = '<div class="empty">暂无数据</div>';
+                }
+                
+                // 趋势图
+                renderTrendChart(d.trend_created, d.trend_completed);
+                
+                // 待审核列表
+                const prList = d.pending_review_list || [];
+                if (prList.length > 0) {
+                    document.getElementById('pendingReviewList').innerHTML = `
+                        <table class="task-table">
+                            <tr>
+                                <th>任务</th>
+                                <th>执行人</th>
+                                <th>截止</th>
+                                <th>待审</th>
+                            </tr>
+                            ${prList.map(t => `
+                                <tr>
+                                    <td><a href="/tasks?open=${t.id}" style="color: #1890ff; text-decoration: none;">${t.title || t.task_no}</a></td>
+                                    <td>${t.assignee_name || '-'}</td>
+                                    <td>${t.due_date || '-'}</td>
+                                    <td>${t.wait_hours || 0}小时</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    `;
+                } else {
+                    document.getElementById('pendingReviewList').innerHTML = '<div class="empty">暂无待审核任务 ✓</div>';
+                }
+                
+                // 逾期列表
+                const ovList = d.overdue_list || [];
+                if (ovList.length > 0) {
+                    document.getElementById('overdueList').innerHTML = `
+                        <table class="task-table">
+                            <tr>
+                                <th>任务</th>
+                                <th>执行人</th>
+                                <th>截止日期</th>
+                                <th>优先级</th>
+                            </tr>
+                            ${ovList.map(t => `
+                                <tr>
+                                    <td><a href="/tasks?open=${t.id}" style="color: #ff4d4f; text-decoration: none;">${t.title || t.task_no}</a></td>
+                                    <td>${t.assignee_name || '-'}</td>
+                                    <td style="color: #ff4d4f;">${t.due_date}</td>
+                                    <td><span class="priority-dot priority-${t.priority}"></span>${['','高','中','低','最低'][t.priority] || '普通'}</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    `;
+                } else {
+                    document.getElementById('overdueList').innerHTML = '<div class="empty">无逾期任务 ✓</div>';
+                }
+                
+            } catch (e) {
+                console.error('加载统计失败:', e);
+            }
+        }
+        
+        function renderTrendChart(created, completed) {
+            // 合并日期
+            const allDates = [...new Set([
+                ...created.map(c => c.date),
+                ...completed.map(c => c.date)
+            ])].sort().slice(-30);
+            
+            const createdMap = {};
+            const completedMap = {};
+            created.forEach(c => createdMap[c.date] = c.created);
+            completed.forEach(c => completedMap[c.date] = c.completed);
+            
+            const maxVal = Math.max(
+                ...allDates.map(d => createdMap[d] || 0),
+                ...allDates.map(d => completedMap[d] || 0),
+                1
+            );
+            
+            const chart = document.getElementById('trendChart');
+            chart.innerHTML = allDates.map(date => {
+                const c = createdMap[date] || 0;
+                const r = completedMap[date] || 0;
+                const day = date.slice(5); // MM-DD
+                return `<div class="trend-bar-wrap">
+                    <div style="display:flex;gap:2px;align-items:flex-end;">
+                        <div class="trend-bar trend-created" style="height:${Math.max(c/maxVal*60, c>0?4:0)}px" title="新建:${c}"></div>
+                        <div class="trend-bar trend-completed" style="height:${Math.max(r/maxVal*60, r>0?4:0)}px" title="完成:${r}"></div>
+                    </div>
+                    <div class="trend-date">${day}</div>
+                </div>`;
+            }).join('');
+        }
+        
+        // 加载用户信息
+        fetch('/api/current_user').then(r => r.json()).then(d => {
+            if (d.code === 0 && d.data) {
+                document.getElementById('userName').textContent = d.data.name;
+            }
+        }).catch(() => {});
+        
+        loadStats();
+    </script>
+    </div>
+
+        <footer class="site-footer">
+        © 2026 <a href="https://open.mcool.vip/">Mcool</a> · 飞书任务系统
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务列表</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        /* ===== SITE HEADER - Full width top bar ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            margin: -20px -20px 20px -20px;
+            width: calc(100% + 40px);
+        }
+        .site-header-home {
+            font-size: 20px;
+            text-decoration: none;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-home:hover { background: var(--border); }
+        .site-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .site-header-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            margin-right: 8px;
+        }
+        .site-header-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .site-header-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .site-header-logout {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            text-decoration: none;
+            border-radius: 50%;
+            background: var(--danger-light);
+            transition: background 0.15s, transform 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-logout:hover { background: var(--danger); transform: scale(1.1); }
+        
+        /* ===== SITE FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 24px 20px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            width: calc(100% + 40px);
+        }
+        .site-footer a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .site-footer a:hover { color: var(--primary); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        
+        /* ===== Modal ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15,23,42,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+        
+        /* ===== Footer ===== */
+        
+        /* ===== Empty state ===== */
+        .empty {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            border: 1px dashed var(--border);
+        }
+        .empty-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+        
+        /* ===== Button row ===== */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn-row .btn { flex: 1; padding: 10px; font-size: 14px; border-radius: var(--radius-sm); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
+        .btn-row .btn:hover { transform: translateY(-1px); }
+        .btn-row .btn:active { transform: translateY(0); }
+        
+        .btn-add {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, #7C3AED 100%);
+            color: white;
+            text-align: center;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+            letter-spacing: 0.3px;
+        }
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(79,70,229,0.45);
+        }
+        .btn-add:active { transform: translateY(0); }
+        
+        .refresh-btn {
+            text-align: center;
+            padding: 10px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .refresh-btn:hover { color: var(--primary-hover); }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .task-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 14px 14px 14px 18px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            border-left: 3px solid transparent;
+        }
+        .task-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+            transform: translateX(2px);
+        }
+        .task-card.priority-1 { border-left-color: var(--danger); }
+        .task-card.priority-2 { border-left-color: var(--warning); }
+        .task-card.priority-3 { border-left-color: #3B82F6; }
+        .task-card.priority-4 { border-left-color: var(--border); }
+        
+        /* Priority accent dot on top-left */
+        .priority-accent {
+            position: absolute;
+            top: 14px;
+            left: 6px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+        }
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+        .task-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            flex: 1;
+            line-height: 1.4;
+        }
+        .task-priority {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .priority-1 { background: var(--danger-light); color: #991B1B; }
+        .priority-2 { background: var(--warning-light); color: #92400E; }
+        .priority-3 { background: var(--primary-light); color: #3730A3; }
+        .priority-4 { background: #F1F5F9; color: var(--text-muted); }
+        
+        .task-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .task-meta span { margin-right: 14px; }
+        
+        .task-status {
+            display: inline-block;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+        }
+        .status-1 { background: var(--warning-light); color: #92400E; }
+        .status-2 { background: #DBEAFE; color: #1E40AF; }
+        .status-3, .status-review { background: var(--success-light); color: #065F46; }
+        .status-4 { background: #F1F5F9; color: var(--text-muted); }
+        .status-done { background: var(--success-light); color: #065F46; }
+        .status-reject { background: var(--danger-light); color: #991B1B; }
+        
+        .btn-delete {
+            float: right;
+            font-size: 11px;
+            padding: 3px 10px;
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid #fca5a5;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+        .btn-delete:hover { background: var(--danger); color: white; }
+        
+        .task-type {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border);
+        }
+        .task-no {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .btn-warning { background: var(--warning); color: white; border: none; }
+        .btn-warning:hover { background: #D97706; }
+        
+        .task-info {
+            background: var(--bg);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+        .task-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 13px;
+        }
+        .task-info-row .label { color: var(--text-secondary); }
+        .task-info-row .value { color: var(--text-primary); font-weight: 600; }
+        
+        .result-msg {
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: none;
+        }
+        .result-msg.show { display: block; }
+        .result-success { background: var(--success-light); border: 1px solid #6ee7b7; color: #065F46; }
+        .result-error { background: var(--danger-light); border: 1px solid #fca5a5; color: #991B1B; }
+        
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 560px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .modal-close {
+            font-size: 22px;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+        .modal-close:hover { background: var(--bg); color: var(--text-primary); }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-group select { cursor: pointer; }
+        
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .modal-content { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="/home" class="site-header-home" title="返回首页">🏠</a>
+        <span class="site-header-title">📋 任务列表</span>
+        {% if login_user %}
+        <div class="site-header-user">
+            <img src="{{ login_user.avatar_url or '' }}" class="site-header-avatar" onerror="this.style.display='none'">
+            <span class="site-header-name">{{ login_user.name }}</span>
+        </div>
+        {% endif %}
+        <a href="/logout" class="site-header-logout" title="退出登录">🚪</a>
+    </header>
+
+    <div class="container">
+        
+        <a href="/tasks/new" class="btn-add">➕ 新建任务</a>
+        
+        <div class="refresh-btn" onclick="loadTasks()">🔄 刷新</div>
+        
+        <div class="task-list" id="taskList">
+            <div class="empty">加载中...</div>
+        </div>
+    </div>
+    
+    <!-- 确认删除弹窗 -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content" style="max-width: 380px; text-align: center;">
+            <div style="font-size: 40px; margin-bottom: 12px;">🗑️</div>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">确认删除</h3>
+            <p id="confirmMsg" style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">确定要删除这个任务吗？</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" style="flex:1; background: var(--bg); border: 1px solid var(--border); color: var(--text-secondary); border-radius: var(--radius-sm); padding: 10px; font-size: 14px; cursor: pointer;" onclick="closeConfirmModal()">取消</button>
+                <button id="confirmDeleteBtn" class="btn" style="flex:1; background: var(--danger); color: white; border: none; border-radius: var(--radius-sm); padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer;">确认删除</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 任务详情弹窗 -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>任务详情</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="resultMsg" class="result-msg"></div>
+                
+                <div class="task-info" id="taskInfo"></div>
+                
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="taskStatus">
+                        <option value="1">待执行</option>
+                        <option value="2">进行中</option>
+                        <option value="3">已完成</option>
+                        <option value="4">已取消</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>审核备注</label>
+                    <input type="text" id="reviewRemark" placeholder="审核时填写备注">
+                </div>
+                
+                <div class="form-group">
+                    <label>任务描述</label>
+                    <textarea id="taskDescription" placeholder="任务描述"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="taskRemark" placeholder="备注"></textarea>
+                </div>
+                
+                <div class="btn-row">
+                    <button class="btn btn-warning" id="btnReject" onclick="updateTaskStatus(2)">驳回</button>
+                    <button class="btn btn-success" id="btnApprove" onclick="updateTaskStatus(1)">通过审核</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="saveTask()">💾 保存修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <input type="hidden" id="currentTaskId">
+    
+    <script>
+        // ===== Delete confirmation =====
+        let pendingDeleteId = null;
+        function showDeleteConfirm(taskId, taskTitle) {
+            pendingDeleteId = taskId;
+            document.getElementById('confirmMsg').textContent = '确定要删除任务「' + taskTitle + '」吗？此操作不可恢复。';
+            document.getElementById('confirmModal').classList.add('show');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            pendingDeleteId = null;
+        }
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!pendingDeleteId) return;
+            const taskIdToDelete = pendingDeleteId;
+            closeConfirmModal();
+            const btn = document.querySelector(`[data-delete-id="${taskIdToDelete}"]`);
+            if (btn) { btn.disabled = true; btn.textContent = '删除中...'; }
+            try {
+                const resp = await fetch('/api/tasks/' + taskIdToDelete, { method: 'DELETE' });
+                const result = await resp.json();
+                if (result.code === 0) {
+                    showToast('✅ 删除成功');
+                    loadTasks();
+                } else {
+                    showToast('❌ ' + result.msg);
+                }
+            } catch (e) {
+                showToast('❌ 删除失败');
+            }
+        });
+        
+        // ===== Toast notification =====
+        let toastTimer = null;
+        function showToast(msg) {
+            let toast = document.getElementById('toastMsg');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toastMsg';
+                toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1E293B;color:white;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+        }
+        
+        // ===== Status logic =====
+        // 综合状态显示逻辑
+        function getStatusText(status, review_status) {
+            // status: 1=待执行, 2=进行中, 3=已完成(待审核), 4=已完成(审核通过)
+            // review_status: 0=待审核, 1=审核通过, 2=审核驳回
+            if (status === 1) return '待执行';
+            if (status === 2 && review_status === 2) return '驳回重做中';
+            if (status === 2) return '进行中';
+            if (status === 3 && review_status === 0) return '待审核';
+            if (status === 3 && review_status === 2) return '驳回重做中';
+            if (status === 4 && review_status === 1) return '已完成审核通过';
+            return '已完成';
+        }
+        
+        function getStatusClass(status, review_status) {
+            if (status === 1) return 'status-1';
+            if (status === 2 && review_status === 2) return 'status-reject';
+            if (status === 2) return 'status-2';
+            if (status === 3 && review_status === 0) return 'status-review';
+            if (status === 3 && review_status === 2) return 'status-reject';
+            if (status === 4 && review_status === 1) return 'status-done';
+            return 'status-4';
+        }
+        const priorityMap = {1: '紧急', 2: '高', 3: '普通', 4: '低'};
+        let currentTask = null;
+        
+        async function loadTasks() {
+            const listEl = document.getElementById('taskList');
+            listEl.innerHTML = '<div class="empty">加载中...</div>';
+            
+            try {
+                const resp = await fetch('/api/tasks');
+                const result = await resp.json();
+                
+                if (result.code === 0 && result.data && result.data.length > 0) {
+                    listEl.innerHTML = result.data.map(task => {
+                        const dueDate = task.due_date ? task.due_date : '';
+                        const dueTime = task.due_time ? task.due_time.substring(0,5) : '';
+                        const dueStr = dueDate ? (dueDate + ' ' + dueTime) : '未设置';
+                        const totalAssignees = task.assignee_id ? task.assignee_id.split(',').length : 1;
+                        const completedCount = task.completed_count || 0;
+                        const progressStr = totalAssignees > 1 ? ` (${completedCount}/${totalAssignees})` : '';
+                        
+                        return `
+                            <div class="task-card priority-${task.priority || 4}" onclick="showTaskModal(${task.id})" data-delete-id="${task.id}">
+                                <div class="task-header">
+                                    <div class="task-title">${task.title || '无标题'}</div>
+                                    <span class="task-priority priority-${task.priority}">${priorityMap[task.priority] || '普通'}</span>
+                                </div>
+                                <div class="task-meta">
+                                    <span>👤 ${task.assignee_name || '未分配'}${progressStr}</span>
+                                    <span>📅 ${dueStr}</span>
+                                </div>
+                                <div>
+                                    <span class="task-status ${getStatusClass(task.status, task.review_status)}">${getStatusText(task.status, task.review_status)}</span>
+                                    <button class="btn-delete" onclick="event.stopPropagation(); if(${task.id}) showDeleteConfirm(${task.id}, '${(task.title || '任务').replace(/'/g, "\\'")}')">🗑️</button>
+                                </div>
+                                <div class="task-footer">
+            <span class="task-type">${task.task_type || ''}</span>
+            <span class="task-no">${task.task_no || ''}</span>
+        </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    listEl.innerHTML = '<div class="empty">暂无任务</div>';
+                }
+            } catch (e) {
+                listEl.innerHTML = '<div class="empty">加载失败: ' + e.message + '</div>';
+            }
+        }
+        
+        function showTaskModal(taskId) {
+            document.getElementById('currentTaskId').value = taskId;
+            document.getElementById('taskModal').classList.add('show');
+            loadTaskDetail(taskId);
+        }
+        
+        async function loadTaskDetail(taskId) {
+            const resp = await fetch('/api/tasks/' + taskId);
+            const result = await resp.json();
+            
+            if (result.code === 0 && result.data) {
+                currentTask = result.data;
+                
+                // 显示任务信息
+                const task = currentTask;
+                document.getElementById('taskInfo').innerHTML = `
+                    <div class="task-info-row"><span class="label">任务编号</span><span class="value">${task.task_no || ''}</span></div>
+                    <div class="task-info-row"><span class="label">任务标题</span><span class="value">${task.title || ''}</span></div>
+                    <div class="task-info-row"><span class="label">任务类型</span><span class="value">${task.task_type || ''}</span></div>
+                    <div class="task-info-row"><span class="label">创建人</span><span class="value">${task.created_by_name || ''}</span></div>
+                    <div class="task-info-row"><span class="label">执行人</span><span class="value">${task.assignee_name || ''}</span></div>
+                    <div class="task-info-row"><span class="label">审核人</span><span class="value">${task.reviewer_name || ''}</span></div>
+                    <div class="task-info-row"><span class="label">截止时间</span><span class="value">${task.due_date || ''} ${task.due_time ? task.due_time.substring(0,5) : ''}</span></div>
+                    <div class="task-info-row"><span class="label">创建时间</span><span class="value">${task.created_at || ''}</span></div>
+                `;
+                
+                document.getElementById('taskStatus').value = task.status;
+                document.getElementById('taskDescription').value = task.description || '';
+                document.getElementById('taskRemark').value = task.remark || '';
+                document.getElementById('reviewRemark').value = task.review_remark || '';
+                
+                // 根据状态显示/隐藏审核按钮
+                const btnApprove = document.getElementById('btnApprove');
+                const btnReject = document.getElementById('btnReject');
+                if (task.status === 3 && task.review_status === 0) {
+                    btnApprove.style.display = 'block';
+                    btnReject.style.display = 'block';
+                } else {
+                    btnApprove.style.display = 'none';
+                    btnReject.style.display = 'none';
+                }
+            }
+        }
+        
+        async function saveTask() {
+            const taskId = document.getElementById('currentTaskId').value;
+            const data = {
+                status: parseInt(document.getElementById('taskStatus').value),
+                description: document.getElementById('taskDescription').value,
+                remark: document.getElementById('taskRemark').value
+            };
+            
+            try {
+                const resp = await fetch('/api/tasks/' + taskId, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await resp.json();
+                
+                const resultMsg = document.getElementById('resultMsg');
+                if (result.code === 0) {
+                    resultMsg.className = 'result-msg show result-success';
+                    resultMsg.textContent = '✅ 保存成功';
+                    setTimeout(() => {
+                        loadTasks();
+                        closeModal();
+                    }, 1000);
+                } else {
+                    resultMsg.className = 'result-msg show result-error';
+                    resultMsg.textContent = '❌ ' + result.msg;
+                }
+            } catch (e) {
+                document.getElementById('resultMsg').className = 'result-msg show result-error';
+                document.getElementById('resultMsg').textContent = '❌ 请求失败';
+            }
+        }
+        
+        async function updateTaskStatus(action) {
+            // action: 1=通过审核, 2=驳回
+            const taskId = document.getElementById('currentTaskId').value;
+            const reviewRemark = document.getElementById('reviewRemark').value;
+            
+            const resp = await fetch('/api/tasks/' + taskId + '/review', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    action: action,
+                    remark: reviewRemark
+                })
+            });
+            const result = await resp.json();
+            
+            const resultMsg = document.getElementById('resultMsg');
+            if (result.code === 0) {
+                resultMsg.className = 'result-msg show result-success';
+                resultMsg.textContent = action === 1 ? '✅ 审核通过' : '✅ 已驳回';
+                setTimeout(() => {
+                    loadTasks();
+                    closeModal();
+                }, 1000);
+            } else {
+                resultMsg.className = 'result-msg show result-error';
+                resultMsg.textContent = '❌ ' + result.msg;
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('show');
+        }
+        
+
+        
+        // 检查URL参数，打开指定任务
+        const urlParams = new URLSearchParams(window.location.search);
+        const openTaskId = urlParams.get('open');
+        if (openTaskId) {
+            showTaskModal(parseInt(openTaskId));
+        }
+        
+        loadTasks();
+    </script>
+
+    <footer class="site-footer">
+        © 2026 <a href="https://open.mcool.vip/">Mcool</a> · 飞书任务系统
+    </footer>
+
+</body>
+</html>

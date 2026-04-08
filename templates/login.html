@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 飞书卡片管理</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --bg: #F1F5F9;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 50%, #F1F5F9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 44px 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+        .btn-login {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-login:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(79,70,229,0.35);
+        }
+        .btn-login:active { transform: translateY(0); }
+        .error {
+            background: var(--danger-light);
+            border: 1px solid #fca5a5;
+            color: #991B1B;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+        .error.show { display: block; }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+        footer a { color: var(--primary); text-decoration: none; }
+    
+        /* ===== SITE FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 24px 20px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            width: calc(100% + 40px);
+        }
+        .site-footer a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .site-footer a:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo">📱</div>
+        <h1>飞书卡片管理</h1>
+        <p class="subtitle">使用飞书账号登录</p>
+        
+        <div id="error" class="error"></div>
+        
+        <a href="/login/start" class="btn-login">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+            </svg>
+            飞书账号登录
+        </a>
+    </div>
+    
+    <script>
+        // 避免循环重定向：检查是否有redirected参数
+        const urlParams = new URLSearchParams(window.location.search);
+        if (!urlParams.has('checked')) {
+            fetch('/api/session_info')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        // 添加标记避免循环
+                        window.location.href = '/admin?checked=1';
+                    }
+                });
+        }
+    </script>
+
+        <footer class="site-footer">
+        © 2026 <a href="https://open.mcool.vip/">Mcool</a> · 飞书任务系统
+    </footer>
+
+</body>
+</html>

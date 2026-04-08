@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工管理</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        th {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--bg) !important;
+            padding: 10px 12px;
+        }
+        td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #F8FAFC; }
+        tbody tr:nth-child(odd) td { background: #FAFBFC; }
+        tbody tr:nth-child(odd):hover td { background: #F1F5F9; }
+        .emp-avatar { width: 36px; height: 36px; border-radius: 50%; vertical-align: middle; margin-right: 10px; object-fit: cover; }
+        .emp-name { font-size: 14px; color: var(--text-primary); font-weight: 600; }
+        .admin-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            margin-right: 4px;
+            font-weight: 600;
+        }
+        .badge-blue { background: #DBEAFE; color: #1E40AF; }
+        .badge-green { background: var(--success-light); color: #065F46; }
+        .badge-red { background: var(--danger-light); color: #991B1B; }
+        .last-login { font-size: 12px; color: var(--text-muted); }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .actions .btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            transition: all 0.15s;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+        }
+        .actions .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .actions .btn-danger { color: var(--danger); border-color: #fca5a5; background: var(--danger-light); }
+        .actions .btn-danger:hover { background: var(--danger); color: white; border-color: var(--danger); }
+        .task-list-modal { max-height: 420px; overflow-y: auto; }
+        .task-item-modal {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .task-item-modal:last-child { border-bottom: none; }
+        .task-title { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+        .task-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 560px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .modal-close {
+            font-size: 22px;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+        .modal-close:hover { background: var(--bg); color: var(--text-primary); }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .form-group select { cursor: pointer; }
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            width: 200px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            background: var(--surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .filter-select:focus { outline: none; border-color: var(--primary); }
+        footer {
+            text-align: center;
+            padding: 24px 20px 12px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 32px;
+        }
+        footer a { color: var(--text-muted); text-decoration: none; }
+        footer a:hover { color: var(--primary); }
+    
+        /* ===== SITE FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 24px 20px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            margin-left: -20px;
+            margin-right: -20px;
+            width: calc(100% + 40px);
+        }
+        .site-footer a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+        .site-footer a:hover { color: var(--primary); }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== SITE HEADER ===== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            margin: -20px -20px 20px -20px;
+            width: calc(100% + 40px);
+        }
+        .site-header-home {
+            font-size: 20px;
+            text-decoration: none;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-home:hover { background: var(--border); }
+        .site-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .site-header-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            margin-right: 8px;
+        }
+        .site-header-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .site-header-logout {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            text-decoration: none;
+            border-radius: 50%;
+            background: var(--danger-light);
+            transition: background 0.15s, transform 0.15s;
+            flex-shrink: 0;
+        }
+        .site-header-logout:hover { background: var(--danger); transform: scale(1.1); }
+
+        /* ===== CARD ===== */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .card-header h2 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* ===== STATS ROW ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .stat-item {
+            background: var(--bg);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-item .num {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+        .stat-item .lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ===== TOOLBAR ===== */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* ===== TABLE ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--bg) !important;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--bg); }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-default {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border-color: var(--border);
+        }
+        .btn-default:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+        .btn-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: #fca5a5;
+        }
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15,23,42,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+
+        /* ===== EMP AVATAR / NAME ===== */
+        .emp-avatar { width: 36px; height: 36px; border-radius: 50%; vertical-align: middle; margin-right: 10px; object-fit: cover; }
+        .emp-name-cell { display: flex; align-items: center; gap: 0; }
+        .emp-name { font-size: 14px; color: var(--text-primary); font-weight: 600; }
+        .admin-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            margin-right: 4px;
+            font-weight: 600;
+        }
+        .badge-blue { background: #DBEAFE; color: #1E40AF; }
+        .badge-green { background: var(--success-light); color: #065F46; }
+        .badge-red { background: var(--danger-light); color: #991B1B; }
+        .last-login { font-size: 12px; color: var(--text-muted); }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .task-list-modal { max-height: 420px; overflow-y: auto; }
+        .task-item-modal {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .task-item-modal:last-child { border-bottom: none; }
+        .task-title { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+        .task-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 560px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .modal-close {
+            font-size: 22px;
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+        .modal-close:hover { background: var(--bg); color: var(--text-primary); }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .form-group select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .form-group select { cursor: pointer; }
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            width: 200px;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            background: var(--surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .filter-select:focus { outline: none; border-color: var(--primary); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .search-input, .filter-select { width: 100%; }
+        }
+    </style>
+
+</head>
+<body>
+    <header class="site-header">
+        <a href="/home" class="site-header-home" title="返回首页">🏠</a>
+        <span class="site-header-title">👥 员工管理</span>
+        <div class="site-header-user">
+            <span id="userName" class="site-header-name"></span>
+        </div>
+        <a href="/logout" class="site-header-logout" title="退出登录">🚪</a>
+    </header>
+    <div class="container">
+    
+    <!-- 概况统计 -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📊 员工概况</h2>
+            <span style="font-size: 13px; color: #999;">最后同步：<span id="lastSync">-</span></span>
+        </div>
+        <div class="stats-row" id="statsRow"></div>
+    </div>
+    
+    <!-- 操作栏 -->
+    <div class="card">
+        <div class="toolbar">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索员工姓名..." oninput="filterEmployees()">
+            <select class="filter-select" id="filterSelect" onchange="filterEmployees()">
+                <option value="all">全部</option>
+                <option value="admin">仅管理员</option>
+                <option value="overdue">有逾期任务</option>
+                <option value="inactive">长期未登录</option>
+            </select>
+            <button class="btn btn-primary" onclick="syncEmployees()">🔄 同步群成员</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>员工</th>
+                    <th>任务状态</th>
+                    <th>最后登录</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTable"></tbody>
+        </table>
+    </div>
+    
+    <!-- 员工详情弹窗 -->
+    <div class="modal" id="empModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="empModalTitle">员工任务</h3>
+                <button class="modal-close" onclick="closeEmpModal()">×</button>
+            </div>
+            <div class="task-list-modal" id="empTaskList"></div>
+        </div>
+    </div>
+    
+    <!-- 转移任务弹窗 -->
+    <div class="modal" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>转移任务</h3>
+                <button class="modal-close" onclick="closeTransferModal()">×</button>
+            </div>
+            <p style="font-size: 14px; color: #666; margin-bottom: 16px;">
+                将该员工的任务转移给其他人，转移后原员工的任务将被清空。
+            </p>
+            <div class="form-group">
+                <label>选择接手人 *</label>
+                <select id="transferTarget"></select>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn btn-default" onclick="closeTransferModal()">取消</button>
+                <button class="btn btn-danger" onclick="confirmTransfer()">确认转移</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        let allEmployees = [];
+        let currentEmpId = null;
+        
+        async function loadEmployees() {
+            try {
+                const resp = await fetch('/api/admin/employees');
+                const result = await resp.json();
+                if (result.code !== 0) {
+                    alert('加载失败: ' + result.msg);
+                    return;
+                }
+                
+                const d = result.data;
+                allEmployees = d.employees || [];
+                
+                document.getElementById('lastSync').textContent = d.last_sync_time || '从未同步';
+                
+                // 概况统计
+                const total = allEmployees.length;
+                const adminCount = allEmployees.filter(e => e.admin == 1).length;
+                const overdueCount = allEmployees.filter(e => e.overdue_count > 0).length;
+                const activeCount = allEmployees.filter(e => {
+                    if (!e.last_login_time) return false;
+                    const days = (Date.now() - new Date(e.last_login_time)) / 86400000;
+                    return days < 30;
+                }).length;
+                
+                document.getElementById('statsRow').innerHTML = `
+                    <div class="stat-item"><div class="num">${total}</div><div class="lbl">员工总数</div></div>
+                    <div class="stat-item"><div class="num">${adminCount}</div><div class="lbl">管理员</div></div>
+                    <div class="stat-item"><div class="num">${overdueCount}</div><div class="lbl">有逾期任务</div></div>
+                    <div class="stat-item"><div class="num">${activeCount}</div><div class="lbl">30天内登录</div></div>
+                `;
+                
+                renderTable(allEmployees);
+            } catch (e) {
+                console.error('加载失败:', e);
+            }
+        }
+        
+        function renderTable(employees) {
+            const tbody = document.getElementById('employeeTable');
+            if (!employees.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty">暂无员工</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = employees.map(emp => {
+                const avatar = emp.avatar_url 
+                    ? `<img src="${emp.avatar_url}" class="emp-avatar" onerror="this.style.display='none'">` 
+                    : '';
+                const adminTag = emp.admin == 1 ? '<span class="admin-tag">管理员</span>' : '';
+                const loginStr = emp.last_login_time 
+                    ? timeAgo(emp.last_login_time) 
+                    : '<span style="color:#ff4d4f">从未登录</span>';
+                const overdue = emp.overdue_count > 0 
+                    ? `<span class="badge badge-red">逾期${emp.overdue_count}</span>` : '';
+                const inProg = emp.in_progress_count > 0 
+                    ? `<span class="badge badge-blue">进行中${emp.in_progress_count}</span>` : '';
+                const done = emp.completed_count > 0 
+                    ? `<span class="badge badge-green">已完成${emp.completed_count}</span>` : '';
+                
+                return `<tr>
+                    <td>
+                        <div class="emp-name-cell">
+                            ${avatar}
+                            <span class="emp-name">${emp.name || '未命名'}</span>
+                            ${adminTag}
+                        </div>
+                    </td>
+                    <td>
+                        ${overdue}${inProg}${done}
+                    </td>
+                    <td><span class="last-login">${loginStr}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-default" onclick="viewTasks(${emp.id}, '${(emp.name||'').replace(/'/g,"\\'")}')">任务</button>
+                            <button class="btn btn-default" onclick="toggleAdmin(${emp.id}, ${emp.admin == 1 ? 0 : 1})">
+                                ${emp.admin == 1 ? '取消管理员' : '设为管理员'}
+                            </button>
+                            <button class="btn btn-default" onclick="openTransfer(${emp.id})">转移</button>
+                            <button class="btn btn-danger" onclick="deleteEmployee(${emp.id}, '${(emp.name||'').replace(/'/g,"\\'")}')">删除</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        
+        function filterEmployees() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filter = document.getElementById('filterSelect').value;
+            
+            const filtered = allEmployees.filter(emp => {
+                // 搜索
+                if (search && !(emp.name || '').toLowerCase().includes(search)) return false;
+                
+                // 筛选
+                if (filter === 'admin' && emp.admin != 1) return false;
+                if (filter === 'overdue' && emp.overdue_count == 0) return false;
+                if (filter === 'inactive') {
+                    if (!emp.last_login_time) return true;
+                    const days = (Date.now() - new Date(emp.last_login_time)) / 86400000;
+                    if (days < 30) return false;
+                }
+                return true;
+            });
+            
+            renderTable(filtered);
+        }
+        
+        async function syncEmployees() {
+            if (!confirm('从飞书群成员同步最新数据？')) return;
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = '同步中...';
+            
+            try {
+                const resp = await fetch('/api/sync_group_members', { method: 'POST' });
+                const result = await resp.json();
+                alert(result.code === 0 ? '同步成功！' : '同步失败: ' + result.msg);
+                loadEmployees();
+            } catch (e) {
+                alert('同步失败: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 同步群成员';
+            }
+        }
+        
+        async function toggleAdmin(empId, admin) {
+            const action = admin === 1 ? '设为管理员' : '取消管理员';
+            if (!confirm(`确认${action}？`)) return;
+            
+            try {
+                const resp = await fetch(`/api/admin/employees/${empId}/admin`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({admin})
+                });
+                const result = await resp.json();
+                alert(result.code === 0 ? '设置成功' : '设置失败: ' + result.msg);
+                loadEmployees();
+            } catch (e) {
+                alert('操作失败: ' + e.message);
+            }
+        }
+        
+        async function viewTasks(empId, empName) {
+            currentEmpId = empId;
+            document.getElementById('empModalTitle').textContent = `👥 ${empName} 的任务`;
+            document.getElementById('empModal').classList.add('show');
+            
+            try {
+                const resp = await fetch(`/api/admin/employees/${empId}/tasks`);
+                const result = await resp.json();
+                if (result.code !== 0) {
+                    document.getElementById('empTaskList').innerHTML = '<div class="empty">加载失败</div>';
+                    return;
+                }
+                
+                const tasks = result.data.tasks || [];
+                if (!tasks.length) {
+                    document.getElementById('empTaskList').innerHTML = '<div class="empty">暂无任务</div>';
+                    return;
+                }
+                
+                const statusMap = {1:'待执行', 2:'进行中', 3:'待审核', 4:'已完成'};
+                const priorityMap = {1:'高', 2:'中', 3:'低', 4:'最低'};
+                
+                document.getElementById('empTaskList').innerHTML = tasks.map(t => `
+                    <div class="task-item-modal">
+                        <div>
+                            <div class="task-title">${t.title || t.task_no || '无标题'}</div>
+                            <div class="task-meta">
+                                ${statusMap[t.status] || ''} · ${priorityMap[t.priority] || ''}优先级
+                                ${t.due_date ? '· 截止' + t.due_date : ''}
+                            </div>
+                        </div>
+                        <a href="/tasks?open=${t.id}" style="color:#1890ff;font-size:13px;">查看</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('empTaskList').innerHTML = '<div class="empty">加载失败</div>';
+            }
+        }
+        
+        function closeEmpModal() {
+            document.getElementById('empModal').classList.remove('show');
+        }
+        
+        async function openTransfer(empId) {
+            currentEmpId = empId;
+            document.getElementById('transferModal').classList.add('show');
+            
+            // 加载员工列表作为接手人选项
+            const resp = await fetch('/api/admin/employees');
+            const result = await resp.json();
+            if (result.code !== 0) return;
+            
+            const others = (result.data.employees || []).filter(e => e.id !== empId);
+            document.getElementById('transferTarget').innerHTML = 
+                '<option value="">请选择接手人</option>' +
+                others.map(e => `<option value="${e.open_id}" data-name="${e.name}">${e.name || '未命名'}</option>`).join('');
+        }
+        
+        function closeTransferModal() {
+            document.getElementById('transferModal').classList.remove('show');
+            currentEmpId = null;
+        }
+        
+        async function confirmTransfer() {
+            const select = document.getElementById('transferTarget');
+            const targetOpenId = select.value;
+            const targetName = select.options[select.selectedIndex].dataset.name;
+            
+            if (!targetOpenId) {
+                alert('请选择接手人');
+                return;
+            }
+            
+            if (!confirm(`确认将任务转移给 ${targetName}？`)) return;
+            
+            try {
+                const resp = await fetch(`/api/admin/employees/${currentEmpId}/transfer`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({target_open_id: targetOpenId, target_name: targetName})
+                });
+                const result = await resp.json();
+                alert(result.code === 0 ? result.msg : '转移失败: ' + result.msg);
+                if (result.code === 0) {
+                    closeTransferModal();
+                    loadEmployees();
+                }
+            } catch (e) {
+                alert('转移失败: ' + e.message);
+            }
+        }
+        
+        async function deleteEmployee(empId, empName) {
+            if (!confirm(`确认删除员工 ${empName}？任务记录将保留。`)) return;
+            
+            try {
+                const resp = await fetch(`/api/admin/employees/${empId}`, { method: 'DELETE' });
+                const result = await resp.json();
+                alert(result.code === 0 ? '删除成功' : '删除失败: ' + result.msg);
+                loadEmployees();
+            } catch (e) {
+                alert('删除失败: ' + e.message);
+            }
+        }
+        
+        function timeAgo(dateStr) {
+            if (!dateStr) return '';
+            const diff = Date.now() - new Date(dateStr).getTime();
+            const days = Math.floor(diff / 86400000);
+            if (days === 0) return '今天';
+            if (days === 1) return '昨天';
+            if (days < 30) return `${days}天前`;
+            const months = Math.floor(days / 30);
+            if (months < 12) return `${months}月前`;
+            return Math.floor(months / 12) + '年前';
+        }
+        
+        // 加载当前用户
+        fetch('/api/current_user').then(r => r.json()).then(d => {
+            if (d.code === 0 && d.data) document.getElementById('userName').textContent = d.data.name;
+        }).catch(() => {});
+        
+        loadEmployees();
+    </script>
+
+        <footer class="site-footer">
+        © 2026 <a href="https://open.mcool.vip/">Mcool</a> · 飞书任务系统
+    </footer>
+
+</body>
+</html>
